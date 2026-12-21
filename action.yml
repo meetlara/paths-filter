@@ -5,7 +5,7 @@ inputs:
     description: 'YAML with a list of paths per filter: "dir/**" or an exact file. See the README.'
     required: true
   token:
-    description: Token to read the files of the pull request. Needs "pull-requests: read".
+    description: 'Token to read the files of the pull request. Needs "pull-requests: read".'
     required: false
     default: ${{ github.token }}
 # A composite action can only have fixed outputs: to add a filter name, add it here and to OUTPUT_NAMES.
