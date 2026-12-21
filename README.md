@@ -29,6 +29,10 @@ jobs:
   build:
     needs: changes
     if: ${{ needs.changes.outputs.backend == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm test
 ```
 
 Each filter sets an output with its name: `true` if any changed file matches one of its paths, else `false`.

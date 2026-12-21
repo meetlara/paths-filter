@@ -25,7 +25,7 @@ filters="$(jq -nr --arg text "$INPUT_FILTERS" --arg names "$OUTPUT_NAMES" '
     | map(
         if .name | IN($names[]) | not then "unknown filter \"\(.name)\": add it to the outputs in action.yml" | die
         elif .paths == [] then "filter \"\(.name)\" has no paths" | die else . end
-        | (.paths[] | select(test("^[A-Za-z0-9._@-]+(/[A-Za-z0-9._@-]+)*(/\\*\\*)?$") | not)
+        | (.paths[] | select(test("^[A-Za-z0-9._@-]+(/[A-Za-z0-9._@-]+)*(/\\*\\*)?$") and (split("/") | any(. == "." or . == "..") | not) | not)
             | "unsupported path \"\(.)\": use \"dir/**\" or an exact file" | die), .)
     | tojson' 2>&1)" || fail "$filters"
 

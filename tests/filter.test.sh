@@ -56,6 +56,9 @@ files back/a
 rejects "glob" 'unsupported path "back/*.ts": use "dir/**" or an exact file' $'backend:\n  - \'back/*.ts\''
 rejects "negation" 'unsupported path "!back/**": use "dir/**" or an exact file' $'backend:\n  - \'back/**\'\n  - \'!back/**\''
 rejects "trailing slash" 'unsupported path "back/": use "dir/**" or an exact file' $'backend:\n  - back/'
+rejects "leading ./" 'unsupported path "./back/**": use "dir/**" or an exact file' $'backend:\n  - ./back/**'
+rejects "leading ./ in a file" 'unsupported path "./package.json": use "dir/**" or an exact file' $'backend:\n  - ./package.json'
+rejects ".. segment" 'unsupported path "back/../db/**": use "dir/**" or an exact file' $'backend:\n  - back/../db/**'
 rejects "change type" 'unsupported path "added: back/**": use "dir/**" or an exact file' $'backend:\n  - added: back/**'
 rejects "inline list" "unsupported line in filters: backend: ['back/**']" "backend: ['back/**']"
 rejects "path before a name" "unsupported line in filters:   - back/**" "  - back/**"
