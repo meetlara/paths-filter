@@ -1,64 +1,31 @@
-name: 'Paths Changes Filter'
-description: 'Execute your workflow steps only if relevant files are modified.'
-author: 'Michal Dorner <dorner.michal@gmail.com>'
+name: Paths Changes Filter
+description: Tells which parts of the repository a pull request changes, to skip the jobs that do not need to run
 inputs:
+  filters:
+    description: 'YAML with a list of paths per filter: "dir/**" or an exact file. See the README.'
+    required: true
   token:
-    description: 'GitHub Access Token'
+    description: Token to read the files of the pull request. Needs "pull-requests: read".
     required: false
     default: ${{ github.token }}
-  working-directory:
-    description: 'Relative path under $GITHUB_WORKSPACE where the repository was checked out.'
-    required: false
-  ref:
-    description: |
-      Git reference (e.g. branch name) from which the changes will be detected.
-      This option is ignored if action is triggered by pull_request event.
-    required: false
-  base:
-    description: |
-      Git reference (e.g. branch name) against which the changes will be detected. Defaults to repository default branch (e.g. master).
-      If it references same branch it was pushed to, changes are detected against the most recent commit before the push.
-      This option is ignored if action is triggered by pull_request event.
-    required: false
-  filters:
-    description: 'Path to the configuration file or YAML string with filters definition'
-    required: true
-  list-files:
-    description: |
-      Enables listing of files matching the filter:
-        'none'  - Disables listing of matching files (default).
-        'csv'   - Coma separated list of filenames.
-                  If needed it uses double quotes to wrap filename with unsafe characters.
-        'json'  - Serialized as JSON array.
-        'shell' - Space delimited list usable as command line argument list in linux shell.
-                  If needed it uses single or double quotes to wrap filename with unsafe characters.
-        'escape'- Space delimited list usable as command line argument list in linux shell.
-                  Backslash escapes every potentially unsafe character.
-    required: false
-    default: none
-  initial-fetch-depth:
-    description: |
-      How many commits are initially fetched from base branch.
-      If needed, each subsequent fetch doubles the previously requested number of commits
-      until the merge-base is found or there are no more commits in the history.
-      This option takes effect only when changes are detected using git against different base branch.
-    required: false
-    default: '100'
-  predicate-quantifier:
-    description: |
-      allows to override the "at least one pattern" behavior:
-        'some'                - file is included if it matches at least one pattern (default).
-        'every'               - file is included only if it matches all of the patterns.
-        'some-with-excludes'  - file is included if it matches at least one pattern
-                                and no negated pattern (the ones prefixed with '!').
-    required: false
-    default: 'some'
+# A composite action can only have fixed outputs: to add a filter name, add it here and to OUTPUT_NAMES.
 outputs:
-  changes:
-    description: JSON array with names of all filters matching any of changed files
+  backend:
+    description: '"true" if the "backend" filter matches any changed file, else "false"'
+    value: ${{ steps.filter.outputs.backend }}
+  frontend:
+    description: '"true" if the "frontend" filter matches any changed file, else "false"'
+    value: ${{ steps.filter.outputs.frontend }}
+  tsoa:
+    description: '"true" if the "tsoa" filter matches any changed file, else "false"'
+    value: ${{ steps.filter.outputs.tsoa }}
 runs:
-  using: 'node24'
-  main: 'dist/index.js'
-branding:
-  color: blue
-  icon: filter
+  using: composite
+  steps:
+    - id: filter
+      shell: bash
+      env:
+        INPUT_FILTERS: ${{ inputs.filters }}
+        GH_TOKEN: ${{ inputs.token }}
+        OUTPUT_NAMES: backend frontend tsoa
+      run: '"$GITHUB_ACTION_PATH/filter.sh"'

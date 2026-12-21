@@ -1,0 +1,51 @@
+name: Test
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: shellcheck filter.sh tests/filter.test.sh
+      - run: tests/filter.test.sh
+
+  action:
+    name: Action on this pull request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./
+        id: filter
+        with:
+          filters: |
+            backend:
+              - 'tests/**'
+            frontend:
+              - 'does-not-exist/**'
+      - name: Compare with git
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BACKEND: ${{ steps.filter.outputs.backend }}
+          FRONTEND: ${{ steps.filter.outputs.frontend }}
+          TSOA: ${{ steps.filter.outputs.tsoa }}
+        run: |
+          expected=false
+          git diff --quiet "$BASE...$HEAD" -- tests/ || expected=true
+          echo "backend=$BACKEND (expected $expected) frontend=$FRONTEND tsoa=$TSOA"
+          [[ "$BACKEND" == "$expected" && "$FRONTEND" == false && -z "$TSOA" ]]
